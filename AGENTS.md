@@ -138,6 +138,9 @@ For current Phase 1 direction, read `docs/project/product-posture.md`,
 
 ## Dogfooding (MCP‑first)
 
+> **Dormant (ADR-0008).** The MCP and CLI dogfooding steps below apply only if a new decision
+> reopens SCI; until then use native tools. *Local Testing* at the end of this section still applies.
+
 Prefer dogfooding through the MCP HTTP server (Streamable HTTP) when validating client integration contracts. Use the CLI for local fallback and for target-repo/global command workflows. When building features or fixes, validate via registered SCI tools and workflows rather than by calling internals directly.
 
 ### Start servers
@@ -227,6 +230,8 @@ curl -sS -X POST -H "content-type: application/json" -H "Mcp-Session-Id: $MCP_SE
 ```
 
 ### Dogfood Workflows (expected during changes)
+
+> **Dormant (ADR-0008).** Applies only if a new decision reopens SCI.
 
 Keep two purposes distinct:
 

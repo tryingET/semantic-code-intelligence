@@ -41,7 +41,7 @@ Stay inside the task’s explicit scope. Do not update historical status/backlog
 
 1. Inspect dirty files before editing.
 2. Reproduce the issue or establish a focused baseline.
-3. Prefer SCI navigation and preview-first workflows when practical.
+3. Navigate with native tools (`rg`, `read`, the compiler); SCI is retired from agent sessions (ADR-0008).
 4. Implement the smallest coherent fix.
 5. Run focused tests, then the relevant repository gate.
 6. Record only commands and outcomes actually observed.
