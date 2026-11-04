@@ -21,7 +21,8 @@ Task: AK `8167`
 RFC: [`retirement-from-agent-sessions-decision.md`](../project/retirement-from-agent-sessions-decision.md)
 Inspections: [first](../project/retirement-decision-independent-review.md),
 [cross-family](../project/retirement-reinspection-gpt-6-1-sol.md),
-[third](../project/retirement-third-inspection.md)
+[third](../project/retirement-third-inspection.md),
+[fourth](../project/retirement-final-text-inspection.md)
 
 ## Context
 
@@ -30,8 +31,9 @@ native baseline. Measured over 1,510 distinct calls in Pi sessions:
 
 - 31.2% resolved the symbol, 34.8% were unconfirmed and 34.0% errored; since September about three in
   five calls errored.
-- From September a device-pinned workspace binding (ADR-0007) failed after reboots, because `/home` is
-  a btrfs subvolume whose `st_dev` changes. The Pi companion hid the reason.
+- From September a device-pinned workspace binding (ADR-0007) failed after reboots that changed the
+  device number, because `/home` is a btrfs subvolume whose `st_dev` can change across boots. The Pi
+  companion hid the reason.
 - Up to about half of code file operations fall outside the session cwd, which SCI as deployed refuses.
 - In a value sample no call was decisive. Across all resolved calls, 22 of 1,510 calls pointed the
   agent to a file new to its session, and a definition-shaped `rg` mostly gave the same.
@@ -59,8 +61,8 @@ under AK decision 191.
 | 1 | Pi companion removed from the operator's Pi settings | AK7928 |
 | 2a | Machine-level `.ontology/` ignore, managed in dotfiles-managed | AK7932 |
 | 2b | The softwareco meta repo stops tracking `.ontology/ontology.db*` | AK7935 |
-| 3 | Posture says retired and frozen; SessionStart and Stop hooks and the composite-first policy removed | AK7938, AK8135, AK7949 |
-| 4 | 59 `.ontology` directories archived with a proven restore, then deleted, on the operator's exception to the never-delete decision | AK7947 |
+| 3 | Posture says retired and frozen; SessionStart and Stop hooks and the composite-first policy removed; the remaining dogfooding guidance marked dormant | AK7938, AK8135, AK7949, AK8280 |
+| 4 | 59 `.ontology` directories, all that a depth-5 census found, archived with a proven restore, then deleted, on the operator's exception to the never-delete decision | AK7947 |
 | — | Shell export, `PATH` entries and packaged runtime removed | AK7953 |
 
 ## Consequences
@@ -80,12 +82,15 @@ bindings and does not need it.
 ## Limits
 
 - The closing inspection was a self-check by the session that corrected the record, chosen by the
-  operator on a card. The cross-family inspection saw an earlier version.
+  operator on a card. The cross-family inspection saw an earlier version. A fourth inspection
+  (AK8278, same LLM family) read the final text and found only minor residues, corrected in record §15.
 - The pilot had n = 6 with one run per cell, and could not exclude a 20% reduction.
 - The record says which figures were not re-inspected (attention counts, code size, footprint).
 
 ## Open
 
 - dep-surgeon's `.ontology` stays until its owner session releases it (AK7947).
+- Eight `.ontology` directories below the census depth remain, not archived (AK7947; record §15).
 - The `sci` toolbox bundle stays dormant (AK7951).
-- The uncommitted 2026-09-05 work in this repository still has no owner decision.
+- The uncommitted 2026-09-05 work in this repository still has no owner decision, so Stage 3's
+  quarantine of it (record §7) is not done.

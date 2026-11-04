@@ -4,7 +4,7 @@ read_when:
   - "You are deciding whether to use, repair, reinstall or extend SCI, or reviewing why it was retired."
   - "You need the measured value of SCI composites in real harnessed sessions, or the root cause of the NEXUS handshake failures."
 type: "decision"
-status: "accepted on 2026-11-02 as ADR-0008 (AK decision 190), after three inspections; the operator decided E-staged retirement on 2026-11-01"
+status: "accepted on 2026-11-02 as ADR-0008 (AK decision 190), after three inspections; the operator decided E-staged retirement on 2026-11-01; minor residues from a fourth inspection (AK8278) corrected in section 15"
 review: "single author with several lenses; inspected in retirement-decision-independent-review.md (same LLM family) and retirement-reinspection-gpt-6-1-sol.md (GPT family); section 15 lists what changed"
 ---
 
@@ -265,8 +265,9 @@ Weekly series on distinct calls. R = resolved, U = unresolved; error classes as 
   `parseNexusHandshake` sees an error payload without `workspace`/`snapshotRef` and reports "SCI
   NEXUS handshake returned an invalid reference contract".
 - **The consequence.**
-  - After every reboot, SCI is dead in every repo bound before that reboot, until someone deletes
-    or re-mints the binding, or a later boot happens to draw the same device number.
+  - After a reboot that changes the device number, SCI is dead in every repo bound before that
+    reboot, until someone deletes or re-mints the binding, or a later boot happens to draw the old
+    number again. Not every reboot changes it: the reboot of 2026-11-02 kept device 36 (AK8278).
   - SCI deliberately refuses to re-mint identity (AK5446).
   - The prior root-cause analysis listed this as "verify before relying"; it is now verified.
 
@@ -404,7 +405,7 @@ concept retrieval (Ripwire `auto`) helps. That question already has an owner and
 | **B** freeze + IW77 with control arm and retire outcome | honest measurement | costs N paired real tasks; measures *current* SCI, which the population data already characterises | low value of information; likely ends in E after weeks of delay and more `.ontology` |
 | **C** shrink to thin optional tool, out-of-tree state, no first-step guidance | less dirt, less instructed usage | still 117k lines to maintain; resolution quality unchanged; AK7907 relocation work needed | a smaller zombie: little use, ongoing cost, no kill criterion |
 | **D** merge into context-packer behind the Ripwire gate | — | already tried and reversed (July ablation; `f5c44dded`) | would re-import a provider that measured worse than lexical ranking |
-| **E-staged** retire from agent sessions (recommended) | new Pi sessions stop calling SCI and stop writing `.ontology`; reversible by one settings line | 9+ hygiene tasks collapse into one retirement plan; SCI repo frozen, data preserved; agents use native tools (as Claude Code already does) | frees operator attention; precedent that substrates can be retired on evidence; risk: losing a capability someone relies on (mitigated: rollback is one line, data kept) |
+| **E-staged** retire from agent sessions (recommended) | new Pi sessions stop calling SCI and stop writing `.ontology`; reversible (one settings line when decided; now more, §15) | 9+ hygiene tasks collapse into one retirement plan; SCI repo frozen, data preserved (later archived and deleted, §15); agents use native tools (as Claude Code already does) | frees operator attention; precedent that substrates can be retired on evidence; risk: losing a capability someone relies on (mitigated: a rollback path, §15, and the data archive) |
 | **F** governance rule (§9) | applies to the next substrate | prevents the next SCI | changes how waves are framed: benefit hypothesis first |
 
 **E-staged, concretely.** Each stage is a separate authority.
@@ -427,7 +428,8 @@ concept retrieval (Ripwire `auto`) helps. That question already has an owner and
    - Mark the posture "retired from agent sessions (decision ref); repository frozen".
    - Close out the open SCI tasks with that reason; lifecycle closeout needs operator authority.
    - Move the uncommitted September work aside to quarantine and record it in AK (standing
-     decision 2026-09-30); never delete it.
+     decision 2026-09-30); never delete it. Not done as of 2026-11-04: it has no owner decision
+     (ADR-0008, Open).
 4. **Data retirement (later, separate decision).** Back up all 61 `.ontology` dirs (193 MiB) into
    one archive under owner policy, then quarantine. No deletion without that decision.
 
@@ -704,8 +706,8 @@ first round's corrections. All are corrected above:
 | No miss was a navigation miss | not established: three tasks have reference files no arm edited |
 
 **Stage 4 changed on 2026-11-02.** The operator chose archive-then-delete instead of quarantine, as a
-stated exception to the 2026-09-30 never-delete decision (evidence 19617). 59 of the 60 remaining
-`.ontology` directories (7,459 files) went into one checksummed archive under
+stated exception to the 2026-09-30 never-delete decision (evidence 19617). 59 of the 60 `.ontology`
+directories that the depth-5 census found (7,459 files) went into one checksummed archive under
 `~/.local/share/ai-society-retired/`, the restore was proven, and the directories were deleted.
 dep-surgeon's stays until its owner session releases it. All 52 bindings were already dead (§3.8), so
 this costs the Stage 1 rollback nothing: a re-enabled SCI mints fresh bindings.
@@ -714,6 +716,17 @@ this costs the Stage 1 rollback nothing: a re-enabled SCI mints fresh bindings.
 packaged runtime. The Pi companion falls back to `semantic-code-mcp` on `PATH`, which no longer exists.
 So Stage 1 rollback now needs the settings line plus that export, pointing at a built source checkout,
 or a reinstall.
+
+**Fourth inspection, 2026-11-04.** `retirement-final-text-inspection.md` (AK8278, same LLM family)
+read the final text, re-derived the headline numbers from raw sessions and found no material error.
+Its four minor findings on this record are corrected above:
+
+| Was | Now |
+|---|---|
+| 59 of the 60 remaining directories | 59 of the 60 a depth-5 census found; eight deeper ones remain (one SCI runtime dir under `softwareco/owned/.pi-candidates/`, seven test-residue dirs in this repo), not archived (AK7947) |
+| Stage 3 includes the quarantine of the September work | not done; no owner decision (§7) |
+| Option E: rollback is one line, data kept | the rollback and data now as in this section (§7 table) |
+| After every reboot, SCI is dead | after a reboot that changes the device number; the 2026-11-02 reboot kept 36 (§3.8) |
 
 The commit message of `16933d50` keeps the old wording; this section supersedes it. Figures not
 restated (attention counts, code size, footprint) were not re-inspected.
