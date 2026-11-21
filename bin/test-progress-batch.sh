@@ -104,7 +104,9 @@ HEARTBEAT_SEC=${HEARTBEAT_SEC:-15}
 (
   while :; do
       echo "[test-batch ${batch_index}] still running... $(date -Is)" 1>&2
-      sleep "${HEARTBEAT_SEC}" || exit 0
+      # The sleep outlives the killed subshell; keep it off the caller's pipes so a
+      # caller reading stdout/stderr (spawnSync, `| tee`) does not wait for it.
+      sleep "${HEARTBEAT_SEC}" </dev/null >/dev/null 2>&1 || exit 0
   done
 ) &
   KA_PID=$!
