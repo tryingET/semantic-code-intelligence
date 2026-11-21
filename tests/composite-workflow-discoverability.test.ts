@@ -29,17 +29,19 @@ describe('composite workflow discoverability', () => {
         expect(tools.get('safe_write')?.description).toContain('apply:false');
     });
 
-    test('agent guidance routes real tasks to composites while preserving native exact edits', () => {
+    test('client guidance routes real tasks to composites; this repo withdrew its agent policy (ADR-0008)', () => {
         const agents = readFileSync(join(root, 'AGENTS.md'), 'utf8');
         const guide = readFileSync(join(root, 'docs/project/interface-choice-guide.md'), 'utf8');
 
         for (const name of COMPOSITE_WORKFLOWS) {
-            expect(`${agents}\n${guide}`).toContain(name);
+            expect(guide).toContain(name);
         }
 
-        expect(agents).toContain('Do not decompose a composite into primitive SCI calls');
-        expect(agents).toContain('Use bounded native `read`/`edit` after the workflow identifies');
-        expect(agents).toContain('**Real-task usage:** composite first');
+        // Decision 190 retired SCI from agent sessions: the repo's own composite-first policy is
+        // withdrawn and its dogfooding guidance is dormant, while the client-facing guide stays.
+        expect(agents).toContain('The composite-first editing policy is withdrawn');
+        expect(agents).toContain('Dormant (ADR-0008)');
+        expect(agents).not.toContain('Do not decompose a composite into primitive SCI calls');
         expect(agents).toContain('**Contract coverage:** primitive calls may be exercised individually');
         expect(guide).toContain('sciCompositeCalls');
         expect(guide).toContain('nativeFallbacks');
