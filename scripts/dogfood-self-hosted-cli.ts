@@ -14,7 +14,7 @@ ${' '}
  # Product posture
 +${marker}
 ${' '}
- ## Position
+ ## Status: retired from agent sessions (2026-11-01)
 ${' '}
 `;
 
