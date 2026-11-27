@@ -92,5 +92,5 @@ bindings and does not need it.
 - dep-surgeon's `.ontology` stays until its owner session releases it (AK7947).
 - The `sci` toolbox bundle stays dormant (AK7951).
 - The uncommitted 2026-09-05 work (AK5438, AK5446) is to be integrated if it re-verifies on current
-  HEAD (operator card 2026-11-19, AK8906), replacing Stage 3's quarantine of it (record §7). It is
-  not committed yet.
+  HEAD (operator card 2026-11-19, AK8906), replacing Stage 3's quarantine of it (record §7). It
+  re-verified and landed on 2026-11-27 (`23d72355`, `d047d8cf`), not built, installed or activated.
