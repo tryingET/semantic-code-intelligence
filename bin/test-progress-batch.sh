@@ -102,11 +102,17 @@ for ((i=0; i<TOTAL; i+=BATCH_SIZE)); do
 HEARTBEAT_SEC=${HEARTBEAT_SEC:-15}
 # Keep-alive heartbeat while tests run (configurable via HEARTBEAT_SEC)
 (
+  # Killing this subshell does not kill a foreground child, so sleep in the
+  # background, wait for it (which a signal interrupts), and stop it on TERM. The
+  # sleep also stays off the caller's pipes, so a caller reading stdout/stderr
+  # (spawnSync, `| tee`) never waits for it.
+  sleep_pid=
+  trap '[ -n "$sleep_pid" ] && kill "$sleep_pid" 2>/dev/null; exit 0' TERM
   while :; do
       echo "[test-batch ${batch_index}] still running... $(date -Is)" 1>&2
-      # The sleep outlives the killed subshell; keep it off the caller's pipes so a
-      # caller reading stdout/stderr (spawnSync, `| tee`) does not wait for it.
-      sleep "${HEARTBEAT_SEC}" </dev/null >/dev/null 2>&1 || exit 0
+      sleep "${HEARTBEAT_SEC}" </dev/null >/dev/null 2>&1 &
+      sleep_pid=$!
+      wait "$sleep_pid" || exit 0
   done
 ) &
   KA_PID=$!
@@ -118,6 +124,7 @@ HEARTBEAT_SEC=${HEARTBEAT_SEC:-15}
   code=$?
   set -e
   kill "$KA_PID" >/dev/null 2>&1 || true
+  wait "$KA_PID" 2>/dev/null || true
   END=$(date +%s%3N)
   DUR=$((END-START))
 
