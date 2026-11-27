@@ -428,8 +428,8 @@ concept retrieval (Ripwire `auto`) helps. That question already has an owner and
    - Mark the posture "retired from agent sessions (decision ref); repository frozen".
    - Close out the open SCI tasks with that reason; lifecycle closeout needs operator authority.
    - Move the uncommitted September work aside to quarantine and record it in AK (standing
-     decision 2026-09-30); never delete it. Not done as of 2026-11-04: it has no owner decision
-     (ADR-0008, Open).
+     decision 2026-09-30); never delete it. Superseded on 2026-11-19: the operator chose to
+     integrate the work if it re-verifies on current HEAD (AK8906; ADR-0008, Open).
 4. **Data retirement (later, separate decision).** Back up all 61 `.ontology` dirs (193 MiB) into
    one archive under owner policy, then quarantine. No deletion without that decision.
 
@@ -723,8 +723,8 @@ Its four minor findings on this record are corrected above:
 
 | Was | Now |
 |---|---|
-| 59 of the 60 remaining directories | 59 of the 60 a depth-5 census found; eight deeper ones remain (one SCI runtime dir under `softwareco/owned/.pi-candidates/`, seven test-residue dirs in this repo), not archived (AK7947) |
-| Stage 3 includes the quarantine of the September work | not done; no owner decision (§7) |
+| 59 of the 60 remaining directories | 59 of the 60 a depth-5 census found. An unbounded census then found 16 deeper ones (SCI runtime state, SCI test residue, contrib test artifacts, a firmware migration copy, a package build); on operator cards they were archived with a proven restore and deleted on 2026-11-19 and 2026-11-21. Only dep-surgeon's remains (AK7947) |
+| Stage 3 includes the quarantine of the September work | not done; on 2026-11-19 the operator chose integration if it re-verifies instead (AK8906, §7) |
 | Option E: rollback is one line, data kept | the rollback and data now as in this section (§7 table) |
 | After every reboot, SCI is dead | after a reboot that changes the device number; the 2026-11-02 reboot kept 36 (§3.8) |
 

@@ -62,7 +62,7 @@ under AK decision 191.
 | 2a | Machine-level `.ontology/` ignore, managed in dotfiles-managed | AK7932 |
 | 2b | The softwareco meta repo stops tracking `.ontology/ontology.db*` | AK7935 |
 | 3 | Posture says retired and frozen; SessionStart and Stop hooks and the composite-first policy removed; the remaining dogfooding guidance marked dormant | AK7938, AK8135, AK7949, AK8280 |
-| 4 | 59 `.ontology` directories, all that a depth-5 census found, archived with a proven restore, then deleted, on the operator's exception to the never-delete decision | AK7947 |
+| 4 | 59 `.ontology` directories from a depth-5 census, then 16 more from an unbounded one, archived with a proven restore and deleted on the operator's exceptions to the never-delete decision; only dep-surgeon's remains | AK7947 |
 | — | Shell export, `PATH` entries and packaged runtime removed | AK7953 |
 
 ## Consequences
@@ -90,7 +90,7 @@ bindings and does not need it.
 ## Open
 
 - dep-surgeon's `.ontology` stays until its owner session releases it (AK7947).
-- Eight `.ontology` directories below the census depth remain, not archived (AK7947; record §15).
 - The `sci` toolbox bundle stays dormant (AK7951).
-- The uncommitted 2026-09-05 work in this repository still has no owner decision, so Stage 3's
-  quarantine of it (record §7) is not done.
+- The uncommitted 2026-09-05 work (AK5438, AK5446) is to be integrated if it re-verifies on current
+  HEAD (operator card 2026-11-19, AK8906), replacing Stage 3's quarantine of it (record §7). It is
+  not committed yet.
