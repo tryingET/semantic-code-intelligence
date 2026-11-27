@@ -65,7 +65,13 @@ export async function readBindingFile(
     options: { allowWhileLocked?: boolean } = {}
 ): Promise<string | null> {
     await verifyStorage(storage);
-    if (options.allowWhileLocked !== true && (await creationLockExists(storage))) return null;
+    const deadline = Date.now() + LOCK_TIMEOUT_MS;
+    // Contention is not absence: another creator may be checking an already-published binding.
+    while (options.allowWhileLocked !== true && (await creationLockExists(storage))) {
+        if (Date.now() >= deadline) throw bindingError();
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        await verifyStorage(storage);
+    }
     let lexical: Awaited<ReturnType<typeof fs.lstat>>;
     try {
         lexical = await fs.lstat(storage.bindingPath);
@@ -145,8 +151,9 @@ async function acquireCreationLock(storage: BindingStorage): Promise<() => Promi
             };
         } catch (error: any) {
             if (error?.code !== 'EEXIST') throw bindingError();
-            const lockStat = await fs.lstat(lock).catch(() => null);
-            if (!lockStat || !lockStat.isDirectory() || lockStat.isSymbolicLink()) throw bindingError();
+            // The owner can release between mkdir's EEXIST and this inspection. Only
+            // ENOENT is a benign disappearance; malformed locks and other errors still fail.
+            await creationLockExists(storage);
             if (Date.now() >= deadline) throw bindingError();
             await new Promise((resolve) => setTimeout(resolve, 20));
         }

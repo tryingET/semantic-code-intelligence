@@ -94,7 +94,7 @@ Success means a harnessed LLM coding session can solve routine code-navigation a
 
 Recognized workspace failures must retain their bounded, owner-authored reason, message and remediation in normal operation—not only under debug/test settings. The source repair in task5438 covers the seven existing workspace-reference reasons plus the prior `outside_workspace` contract; arbitrary diagnostic fields and caller-supplied prose are not public recovery fields. The Pi companion owns validation and actionable rendering, not producer reason semantics.
 
-This is an error-contract repair, not authorization for root discovery, cross-repository access or worker rebinding. Source checks, private-build transport evidence and shared installed-runtime activation remain distinct. See the [task5438 evidence and limitations](../../diary/2026-09-05--nexus-error-public-recovery.md), including the independently reproduced baseline concurrent-binding test failure that still blocks a green broad gate.
+This is an error-contract repair, not authorization for root discovery, cross-repository access or worker rebinding. Source checks, private-build transport evidence and shared installed-runtime activation remain distinct. See the [task5438 evidence and limitations](../../diary/2026-09-05--nexus-error-public-recovery.md), including the independently reproduced baseline concurrent-binding test failure. The task5446 storage repair fixes it ([evidence](../../diary/2026-09-05--workspace-binding-race.md)); both repairs landed on 2026-11-27, not built, installed or activated.
 
 ### Current alpha evidence
 
