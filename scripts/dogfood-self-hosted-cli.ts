@@ -1,22 +1,12 @@
 #!/usr/bin/env bun
 import { spawnSync } from 'node:child_process';
 
+import { buildTitleMarkerPatch, readRangeAround } from './self-dogfood-anchors';
+
 const jsonMode = process.argv.includes('--json');
 const pretty = process.argv.includes('--pretty');
 const target = 'docs/project/product-posture.md';
 const marker = '<!-- self-hosted-cli-dogfood snapshot-only marker -->';
-const patch = `diff --git a/${target} b/${target}
---- a/${target}
-+++ b/${target}
-@@ -7,6 +7,7 @@ type: "reference"
- ---
-${' '}
- # Product posture
-+${marker}
-${' '}
- ## Status: retired from agent sessions (2026-11-01)
-${' '}
-`;
 
 type CliCallEvidence = {
     name: string;
@@ -93,10 +83,12 @@ function callCliWorkflow(name: string, args: Record<string, unknown>, observatio
 }
 
 const before = await Bun.file(target).text();
+const patch = buildTitleMarkerPatch(target, before, marker);
+const evidenceHeading = 'Current alpha evidence';
 
 const productPosture = callCliWorkflow(
     'read_file',
-    { path: target, range: { startLine: 45, endLine: 95 } },
+    { path: target, range: readRangeAround(before, evidenceHeading) },
     'Read the current product posture through SCI CLI instead of direct file inspection.'
 );
 
@@ -149,7 +141,7 @@ const evidence = {
         sciFirstDiscoveryComplete &&
         workspaceUnchanged &&
         typeof productPosture?.content === 'string' &&
-        productPosture.content.includes('Current alpha evidence') &&
+        productPosture.content.includes(evidenceHeading) &&
         patchCheck?.ok === true,
     mode: 'self_hosted_sci_cli_work_loop',
     targetRepo: process.cwd(),
