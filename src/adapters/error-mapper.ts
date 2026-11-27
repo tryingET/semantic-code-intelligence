@@ -1,17 +1,11 @@
 import { ErrorCode, McpError } from '@modelcontextprotocol/sdk/types.js';
-import {
-    CoreError,
-    type CoreErrorCode,
-    isCoreError,
-    publicCoreErrorData,
-    WORKSPACE_BOUNDARY_MESSAGE,
-} from '../core/errors.js';
+import { CoreError, type CoreErrorCode, isCoreError, publicCoreError } from '../core/errors.js';
 
 export function toMcpError(err: unknown): McpError {
     if (isCoreError(err)) {
-        const publicData = publicCoreErrorData(err);
-        const data = publicData ?? err.data;
-        const message = publicData ? WORKSPACE_BOUNDARY_MESSAGE : err.message;
+        const publicError = publicCoreError(err);
+        const data = publicError?.data ?? err.data;
+        const message = publicError?.message ?? err.message;
         switch (err.code) {
             case 'UnknownTool':
                 return new McpError(ErrorCode.MethodNotFound, message, data);
@@ -115,10 +109,10 @@ export function handleAdapterError(
     adapter: AdapterProtocol
 ): string | McpAdapterErrorEnvelope | HttpAdapterErrorEnvelope | LspAdapterErrorEnvelope {
     const core = isCoreError(error) ? error : undefined;
-    const publicData = core ? publicCoreErrorData(core) : undefined;
-    const message = publicData ? WORKSPACE_BOUNDARY_MESSAGE : getErrorMessage(error);
+    const publicError = core ? publicCoreError(core) : undefined;
+    const message = publicError?.message ?? getErrorMessage(error);
     const includeDebugData = process.env.DEBUG === '1' || process.env.NODE_ENV === 'test';
-    const data = core ? (publicData ?? (includeDebugData ? core.data : undefined)) : undefined;
+    const data = core ? (publicError?.data ?? (includeDebugData ? core.data : undefined)) : undefined;
 
     if (adapter === 'cli') {
         return message;

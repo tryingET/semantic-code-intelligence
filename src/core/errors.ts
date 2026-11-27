@@ -10,10 +10,41 @@ export const WORKSPACE_BOUNDARY_MESSAGE = 'Requested path must stay within the c
 export const WORKSPACE_BOUNDARY_REMEDIATION =
     'Use a path within the configured workspace, expressed as a workspace-relative path or a contained absolute path.' as const;
 
-export type PublicCoreErrorData = {
-    reason: typeof WORKSPACE_BOUNDARY_REASON;
-    remediation: typeof WORKSPACE_BOUNDARY_REMEDIATION;
+export type WorkspaceReferenceReason =
+    | 'workspace_ref_required'
+    | 'workspace_ref_mismatch'
+    | 'workspace_binding_mismatch'
+    | 'workspace_path_invalid'
+    | 'workspace_path_unresolved'
+    | 'workspace_state_changed'
+    | 'workspace_state_unavailable';
+
+const REFERENCE_MESSAGES: Record<WorkspaceReferenceReason, string> = {
+    workspace_ref_required: 'A workspace reference is required for this operation',
+    workspace_ref_mismatch: 'The workspace reference does not match the configured workspace',
+    workspace_binding_mismatch: 'The configured workspace binding is unavailable or has changed',
+    workspace_path_invalid: 'The workspace path reference is invalid',
+    workspace_path_unresolved: 'The workspace path does not resolve in the configured workspace',
+    workspace_state_changed: 'The workspace changed while the operation was running',
+    workspace_state_unavailable: 'A complete workspace state receipt could not be produced',
 };
+
+const REFERENCE_REMEDIATION: Record<WorkspaceReferenceReason, string> = {
+    workspace_ref_required: 'Obtain the current workspace reference and retry without changing roots.',
+    workspace_ref_mismatch: 'Start or resume the operation in the target repository workspace.',
+    workspace_binding_mismatch: 'Start a fresh process in the intended repository workspace.',
+    workspace_path_invalid: 'Use a normalized repository-relative path in the bound workspace.',
+    workspace_path_unresolved: 'Verify the current workspace and the repository-relative path.',
+    workspace_state_changed: 'Retry from a stable workspace state before planning or applying changes.',
+    workspace_state_unavailable: 'Use a bounded repository workspace whose complete state can be verified.',
+};
+
+export type PublicCoreErrorData = {
+    reason: typeof WORKSPACE_BOUNDARY_REASON | WorkspaceReferenceReason;
+    remediation: string;
+};
+
+export type PublicCoreError = { message: string; data: PublicCoreErrorData };
 
 export class CoreError extends Error {
     code: CoreErrorCode;
@@ -39,15 +70,35 @@ export function workspaceBoundaryError(inputLabel: string): CoreError {
     } satisfies PublicCoreErrorData);
 }
 
+export function workspaceReferenceError(reason: WorkspaceReferenceReason): CoreError {
+    return new CoreError('InvalidParams', REFERENCE_MESSAGES[reason], {
+        reason,
+        remediation: REFERENCE_REMEDIATION[reason],
+    });
+}
+
 /**
- * Return bounded public recovery fields for recognized CoreError variants.
- * Adapters pair this with WORKSPACE_BOUNDARY_MESSAGE; producer-supplied messages,
- * remediation, and unrelated CoreError data are never part of that projection.
+ * Public recovery is an owner-authored contract, not debug diagnostics. Construct
+ * fresh bounded fields from the recognized reason; never copy caller prose/data.
  */
-export function publicCoreErrorData(error: unknown): PublicCoreErrorData | undefined {
-    if (!isCoreError(error) || error.data?.reason !== WORKSPACE_BOUNDARY_REASON) return undefined;
+export function publicCoreError(error: unknown): PublicCoreError | undefined {
+    if (!isCoreError(error) || error.code !== 'InvalidParams') return undefined;
+    const reason: unknown = error.data?.reason;
+    if (reason === WORKSPACE_BOUNDARY_REASON) {
+        return {
+            message: WORKSPACE_BOUNDARY_MESSAGE,
+            data: { reason, remediation: WORKSPACE_BOUNDARY_REMEDIATION },
+        };
+    }
+    if (typeof reason !== 'string' || !Object.keys(REFERENCE_MESSAGES).includes(reason)) return undefined;
+    const knownReason = reason as WorkspaceReferenceReason;
     return {
-        reason: WORKSPACE_BOUNDARY_REASON,
-        remediation: WORKSPACE_BOUNDARY_REMEDIATION,
+        message: REFERENCE_MESSAGES[knownReason],
+        data: { reason: knownReason, remediation: REFERENCE_REMEDIATION[knownReason] },
     };
+}
+
+/** Backward-compatible data-only projection for existing callers. */
+export function publicCoreErrorData(error: unknown): PublicCoreErrorData | undefined {
+    return publicCoreError(error)?.data;
 }

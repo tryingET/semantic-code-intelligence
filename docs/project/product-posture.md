@@ -90,6 +90,12 @@ Alpha-supported operations are specified in `docs/project/alpha-mvp-contract.md`
 
 Success means a harnessed LLM coding session can solve routine code-navigation and patch-planning tasks with less raw shell probing, fewer stale assumptions, and clearer validation evidence.
 
+### NEXUS public recovery contract
+
+Recognized workspace failures must retain their bounded, owner-authored reason, message and remediation in normal operation—not only under debug/test settings. The source repair in task5438 covers the seven existing workspace-reference reasons plus the prior `outside_workspace` contract; arbitrary diagnostic fields and caller-supplied prose are not public recovery fields. The Pi companion owns validation and actionable rendering, not producer reason semantics.
+
+This is an error-contract repair, not authorization for root discovery, cross-repository access or worker rebinding. Source checks, private-build transport evidence and shared installed-runtime activation remain distinct. See the [task5438 evidence and limitations](../../diary/2026-09-05--nexus-error-public-recovery.md), including the independently reproduced baseline concurrent-binding test failure that still blocks a green broad gate.
+
 ### Current alpha evidence
 
 Phase 1 is closed as an Alpha MVP substrate. This section defines what the evidence bundle must keep proving; it is not a log of past runs. The Alpha claim requires:

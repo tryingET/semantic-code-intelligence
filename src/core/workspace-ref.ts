@@ -1,5 +1,8 @@
 import * as path from 'node:path';
-import { CoreError } from './errors.js';
+import { workspaceReferenceError } from './errors.js';
+
+// Preserve the public import surface; factories and safe recovery share one owner map.
+export { type WorkspaceReferenceReason, workspaceReferenceError } from './errors.js';
 
 export const WORKSPACE_REF_SCHEMA = 'semantic-code-intelligence.workspace_ref.v1' as const;
 export const WORKSPACE_PATH_REF_SCHEMA = 'semantic-code-intelligence.workspace_path_ref.v1' as const;
@@ -26,42 +29,6 @@ export type WorkspaceStateRefV1 = Readonly<{
     workspaceId: WorkspaceId;
     digest: `sha256:${string}`;
 }>;
-
-export type WorkspaceReferenceReason =
-    | 'workspace_ref_required'
-    | 'workspace_ref_mismatch'
-    | 'workspace_binding_mismatch'
-    | 'workspace_path_invalid'
-    | 'workspace_path_unresolved'
-    | 'workspace_state_changed'
-    | 'workspace_state_unavailable';
-
-const REFERENCE_MESSAGES: Record<WorkspaceReferenceReason, string> = {
-    workspace_ref_required: 'A workspace reference is required for this operation',
-    workspace_ref_mismatch: 'The workspace reference does not match the configured workspace',
-    workspace_binding_mismatch: 'The configured workspace binding is unavailable or has changed',
-    workspace_path_invalid: 'The workspace path reference is invalid',
-    workspace_path_unresolved: 'The workspace path does not resolve in the configured workspace',
-    workspace_state_changed: 'The workspace changed while the operation was running',
-    workspace_state_unavailable: 'A complete workspace state receipt could not be produced',
-};
-
-const REFERENCE_REMEDIATION: Record<WorkspaceReferenceReason, string> = {
-    workspace_ref_required: 'Obtain the current workspace reference and retry without changing roots.',
-    workspace_ref_mismatch: 'Start or resume the operation in the target repository workspace.',
-    workspace_binding_mismatch: 'Start a fresh process in the intended repository workspace.',
-    workspace_path_invalid: 'Use a normalized repository-relative path in the bound workspace.',
-    workspace_path_unresolved: 'Verify the current workspace and the repository-relative path.',
-    workspace_state_changed: 'Retry from a stable workspace state before planning or applying changes.',
-    workspace_state_unavailable: 'Use a bounded repository workspace whose complete state can be verified.',
-};
-
-export function workspaceReferenceError(reason: WorkspaceReferenceReason): CoreError {
-    return new CoreError('InvalidParams', REFERENCE_MESSAGES[reason], {
-        reason,
-        remediation: REFERENCE_REMEDIATION[reason],
-    });
-}
 
 export function isWorkspaceId(value: unknown): value is WorkspaceId {
     return typeof value === 'string' && WORKSPACE_ID_PATTERN.test(value);
