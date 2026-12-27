@@ -13,7 +13,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import yaml from 'js-yaml';
+import { load as loadYaml } from 'js-yaml';
 
 function readText(path: string): string {
     return readFileSync(path, 'utf8');
@@ -54,7 +54,7 @@ describe('build command surface', () => {
         expect(workflowFiles.length).toBeGreaterThan(0);
         for (const file of workflowFiles) {
             const workflowPath = join('.github/workflows', file);
-            expect(() => yaml.load(readText(workflowPath)), workflowPath).not.toThrow();
+            expect(() => loadYaml(readText(workflowPath)), workflowPath).not.toThrow();
         }
     });
 
@@ -670,7 +670,7 @@ describe('build command surface', () => {
 
     test('canonical Alpha CI uses current gates and an exact sanitized evidence allowlist', () => {
         const workflow = readText('.github/workflows/alpha-mvp.yml');
-        const parsed = yaml.load(workflow) as any;
+        const parsed = loadYaml(workflow) as any;
         const securityWorkflow = readText('.github/workflows/security.yml');
         const alphaSteps = parsed.jobs['alpha-mvp-check'].steps as any[];
         const preflight = alphaSteps.find((step) => step.id === 'evidence-preflight');

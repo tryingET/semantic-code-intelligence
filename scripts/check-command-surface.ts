@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import yaml from 'js-yaml';
+import { load as loadYaml } from 'js-yaml';
 import { alphaMvpToolNameSet } from '../src/core/tools/alpha-surface.js';
 
 interface Violation {
@@ -197,7 +197,7 @@ function checkWorkflowNormalTestRunner(file: string): void {
   const text = readText(file);
   let parsed: unknown;
   try {
-    parsed = yaml.load(text);
+    parsed = loadYaml(text);
   } catch (error) {
     add(file, 1, 'workflow-yaml-parse-failed', String(error), 'Keep workflow YAML parseable so command-surface contracts can be checked structurally.');
     return;

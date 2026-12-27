@@ -326,6 +326,35 @@ describe('runtime config contract', () => {
         expect(() => getConfig(invalid)).toThrow('Invalid boolean runtime configuration server.cacheEnabled');
     });
 
+    test('merges, empty files and the one-document rule stay as they were before js-yaml 5', () => {
+        const root = tempWorkspace();
+        const file = join(root, '.semantic-code-intelligence-config.yaml');
+        writeFileSync(
+            file,
+            'base: &base\n  cacheEnabled: false\n  host: merged\nserver:\n  <<: *base\n  host: "::1"\n',
+            'utf8'
+        );
+        expect(getConfig(root).cacheEnabled).toBe(false);
+        expect(getConfig(root).host).toBe('::1');
+
+        for (const empty of ['', '# nothing set yet\n']) {
+            writeFileSync(file, empty, 'utf8');
+            expect(getConfig(root).cacheEnabled).toBe(DEFAULT_CONFIG.cacheEnabled);
+        }
+
+        writeFileSync(file, 'server: {}\n---\nserver: {}\n', 'utf8');
+        expect(() => getConfig(root)).toThrow('must be one YAML document');
+
+        writeFileSync(
+            file,
+            'cache:\n  ttlMs: 300_000\n  maxSize: 1_000\nperformance:\n  bits: 0b11\n  hex: +0x1F\nserver:\n  ports:\n    httpAPI: 8_080\n',
+            'utf8'
+        );
+        expect(createRuntimeCoreConfig(root).cache.memory).toMatchObject({ ttl: 300, maxSize: 1000 });
+        expect(createRuntimeCoreConfig(root).performance).toMatchObject({ bits: 3, hex: 31 });
+        expect(getConfig(root).ports.httpAPI).toBe(8080);
+    });
+
     test('legacy documented layer aliases normalize to canonical runtime layers', () => {
         const root = tempWorkspace();
         writeFileSync(

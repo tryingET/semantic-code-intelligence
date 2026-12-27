@@ -1,10 +1,31 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import yaml from 'js-yaml';
+import {
+    CORE_SCHEMA,
+    defineScalarTag,
+    floatCoreTag,
+    intCoreTag,
+    loadAll,
+    mergeTag,
+    NOT_RESOLVED,
+    type ScalarTagDefinition,
+} from 'js-yaml';
 import { AnalyzerFactory } from './analyzer-factory.js';
 import { type CoreConfig, CoreError } from './types.js';
 
 export const SCI_CONFIG_FILE = '.semantic-code-intelligence-config.yaml';
+
+// js-yaml 5 reads `300_000`, `0b11` and `+0x1F` as text. A setting such as cache.ttlMs would then fall
+// back to its default without a word, so they stay numbers here.
+const keepNumbers = (tag: ScalarTagDefinition) =>
+    defineScalarTag(tag.tagName, {
+        ...tag,
+        resolve: (source, _isExplicit, tagName) =>
+            /^[-+]?_|_$/.test(source) ? NOT_RESOLVED : tag.resolve(source.replaceAll('_', ''), true, tagName),
+    });
+
+// js-yaml 5 leaves `<<` an ordinary key unless the schema names the merge tag.
+const CONFIG_SCHEMA = CORE_SCHEMA.withTags(keepNumbers(intCoreTag), keepNumbers(floatCoreTag), mergeTag);
 
 export type RuntimeConfigFile = {
     path: string;
@@ -39,7 +60,14 @@ export function loadRuntimeConfig(startDir = process.cwd()): RuntimeConfigFile |
         });
     }
 
-    const parsed = yaml.load(fs.readFileSync(configPath, 'utf8'));
+    // loadAll, because js-yaml 5's load throws on a file that is empty or holds only comments.
+    const documents = loadAll(fs.readFileSync(configPath, 'utf8'), { schema: CONFIG_SCHEMA });
+    if (documents.length > 1) {
+        throw new CoreError('Runtime configuration must be one YAML document', 'CONFIG_ERROR', undefined, undefined, {
+            configPath,
+        });
+    }
+    const parsed = documents[0];
     if (parsed == null) return { path: configPath, dir: path.dirname(configPath), data: {} };
     if (typeof parsed !== 'object' || Array.isArray(parsed)) {
         throw new CoreError('Runtime configuration must be a YAML mapping', 'CONFIG_ERROR', undefined, undefined, {

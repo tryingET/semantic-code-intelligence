@@ -4,6 +4,15 @@ This changelog records user-visible Semantic Code Intelligence candidate changes
 no previous Git tag or GitHub release baseline, so the first entry is a curated local-candidate
 baseline rather than a comparison against an invented release range.
 
+## [Unreleased]
+
+### Changed
+
+- The runtime config file is read with js-yaml 5 (YAML 1.2). `<<` merges, empty files and numbers
+  such as `300_000` or `0b11` work as before. New: a further line of a `[ ]`, `{ }` or quoted value
+  must stand deeper than the key or list item it belongs to, the closing line included; a date is
+  text; `!!binary`, `!!set` and a list or mapping as a key are refused.
+
 ## [2.1.0-rc.3] - Unreleased
 
 Install-doc hygiene candidate. Frozen `2.1.0-rc.1` and `2.1.0-rc.2` archives are unchanged.
